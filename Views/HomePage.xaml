@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="LogiEat.Mobile.Views.HomePage"
+             Title="Inicio"
+             BackgroundColor="#f8f9fa">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="25" Padding="30" VerticalOptions="Center">
+
+            <!-- Imagen o Icono de bienvenida -->
+            <Image Source="dotnet_bot.png"
+                   HeightRequest="150"
+                   HorizontalOptions="Center" />
+
+            <Label Text="¡Bienvenido a LogiEat!"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" 
+                   TextColor="#2c3e50"/>
+
+            <Label Text="Has iniciado sesión correctamente."
+                   FontSize="16"
+                   HorizontalOptions="Center" 
+                   TextColor="#7f8c8d"/>
+
+            <!-- Área de prueba para ver si el token existe -->
+            <Frame BackgroundColor="White" 
+                   BorderColor="#e0e0e0" 
+                   CornerRadius="10" 
+                   Padding="15">
+                <VerticalStackLayout>
+                    <Label Text="Estado de Sesión:" FontAttributes="Bold" />
+                    <Label x:Name="LblTokenStatus" Text="Verificando..." FontSize="12" TextColor="Green"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Botones de Acción -->
+            <Button Text="VER ENCOMIENDAS"
+                    BackgroundColor="#007bff"
+                    HeightRequest="50"
+                    CornerRadius="25"/>
+
+            <Button Text="PEDIR COMIDA"
+                    BackgroundColor="#28a745"
+                    HeightRequest="50"
+                    CornerRadius="25"/>
+
+            <!-- Botón de Salir (Rojo) -->
+            <Button Text="Cerrar Sesión"
+                    BackgroundColor="#dc3545"
+                    HeightRequest="50"
+                    Margin="0,30,0,0"
+                    Clicked="OnLogoutClicked"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

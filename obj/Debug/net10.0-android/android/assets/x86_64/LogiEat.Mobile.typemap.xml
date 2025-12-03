@@ -1,0 +1,10 @@
+<api type="debug" assembly-name="LogiEat.Mobile" mvid="5c8819267f3e42e6a894df7ae732d8f8">
+  <java-to-managed>
+    <entry java-name="crc6429498767e45a17a6/MainActivity" managed-name="LogiEat.Mobile.MainActivity, LogiEat.Mobile" managed-type-token-id="33554442" />
+    <entry java-name="crc6429498767e45a17a6/MainApplication" managed-name="LogiEat.Mobile.MainApplication, LogiEat.Mobile" managed-type-token-id="33554443" />
+  </java-to-managed>
+  <managed-to-java>
+    <entry java-name="crc6429498767e45a17a6/MainActivity" managed-name="LogiEat.Mobile.MainActivity, LogiEat.Mobile" managed-type-token-id="33554442" />
+    <entry java-name="crc6429498767e45a17a6/MainApplication" managed-name="LogiEat.Mobile.MainApplication, LogiEat.Mobile" managed-type-token-id="33554443" />
+  </managed-to-java>
+</api>
