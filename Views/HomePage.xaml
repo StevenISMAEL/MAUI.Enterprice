@@ -2,54 +2,74 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="LogiEat.Mobile.Views.HomePage"
-             Title="Inicio"
-             BackgroundColor="#f8f9fa">
+             Title="Inicio LogiEat"
+             BackgroundColor="#f4f4f4">
 
     <ScrollView>
-        <VerticalStackLayout Spacing="25" Padding="30" VerticalOptions="Center">
+        <VerticalStackLayout Spacing="20" Padding="25">
 
-            <!-- Imagen o Icono de bienvenida -->
-            <Image Source="dotnet_bot.png"
-                   HeightRequest="150"
-                   HorizontalOptions="Center" />
-
-            <Label Text="¡Bienvenido a LogiEat!"
-                   FontSize="28"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center" 
-                   TextColor="#2c3e50"/>
-
-            <Label Text="Has iniciado sesión correctamente."
-                   FontSize="16"
-                   HorizontalOptions="Center" 
-                   TextColor="#7f8c8d"/>
-
-            <!-- Área de prueba para ver si el token existe -->
-            <Frame BackgroundColor="White" 
-                   BorderColor="#e0e0e0" 
-                   CornerRadius="10" 
-                   Padding="15">
+            <!-- Cabecera Común -->
+            <Frame BackgroundColor="White" CornerRadius="15" Padding="20">
                 <VerticalStackLayout>
-                    <Label Text="Estado de Sesión:" FontAttributes="Bold" />
-                    <Label x:Name="LblTokenStatus" Text="Verificando..." FontSize="12" TextColor="Green"/>
+                    <Label Text="Hola," FontSize="14" TextColor="Gray"/>
+                    <Label x:Name="LblNombreUsuario" Text="Cargando..." FontSize="22" FontAttributes="Bold" TextColor="#333"/>
+                    <Label x:Name="LblRolUsuario" Text="..." FontSize="12" TextColor="#007bff"/>
                 </VerticalStackLayout>
             </Frame>
 
-            <!-- Botones de Acción -->
-            <Button Text="VER ENCOMIENDAS"
-                    BackgroundColor="#007bff"
-                    HeightRequest="50"
-                    CornerRadius="25"/>
+            <!-- ============================================== -->
+            <!-- SECCIÓN DE ADMIN (Panel de Control)            -->
+            <!-- ============================================== -->
+            <VerticalStackLayout x:Name="PanelAdmin" IsVisible="False" Spacing="15">
+                <Label Text="PANEL ADMINISTRATIVO" FontSize="14" FontAttributes="Bold" TextColor="#555" Margin="0,10,0,0"/>
 
-            <Button Text="PEDIR COMIDA"
-                    BackgroundColor="#28a745"
-                    HeightRequest="50"
-                    CornerRadius="25"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
+                    <Button Text="🔍 Aprobar Pedidos" 
+                            Grid.Column="0"
+                            BackgroundColor="#6f42c1" 
+                            HeightRequest="80"
+                            Clicked="OnAprobarPedidosClicked"/>
 
-            <!-- Botón de Salir (Rojo) -->
-            <Button Text="Cerrar Sesión"
-                    BackgroundColor="#dc3545"
-                    HeightRequest="50"
+                    <Button Text="📊 Auditoría" 
+                            Grid.Column="1"
+                            BackgroundColor="#e83e8c" 
+                            HeightRequest="80"/>
+                </Grid>
+
+                <Frame BackgroundColor="#e9ecef" Padding="15">
+                    <Label Text="Aquí el admin gestiona las encomiendas pendientes." TextColor="Gray" HorizontalOptions="Center"/>
+                </Frame>
+            </VerticalStackLayout>
+
+            <!-- ============================================== -->
+            <!-- SECCIÓN DE CLIENTE (Pedir)                     -->
+            <!-- ============================================== -->
+            <VerticalStackLayout x:Name="PanelCliente" IsVisible="False" Spacing="15">
+                <Label Text="¿QUÉ DESEAS HACER?" FontSize="14" FontAttributes="Bold" TextColor="#555" Margin="0,10,0,0"/>
+
+                <!-- Botón Encomienda -->
+                <Button Text="📦 Nueva Encomienda" 
+                        BackgroundColor="#007bff" 
+                        HeightRequest="60"
+                        Clicked="OnNuevaEncomiendaClicked"/>
+
+                <!-- Botón Comida -->
+                <Button Text="🍔 Pedir Comida" 
+                        BackgroundColor="#28a745" 
+                        HeightRequest="60"
+                        Clicked="OnPedirComidaClicked"/>
+
+                <Button Text="📜 Mis Pedidos" 
+                        BackgroundColor="#17a2b8" 
+                        HeightRequest="60"/>
+            </VerticalStackLayout>
+
+            <!-- Botón de Salir (Común para todos) -->
+            <Button Text="Cerrar Sesión" 
+                    BackgroundColor="White" 
+                    TextColor="#dc3545"
+                    BorderColor="#dc3545"
+                    BorderWidth="1"
                     Margin="0,30,0,0"
                     Clicked="OnLogoutClicked"/>
 

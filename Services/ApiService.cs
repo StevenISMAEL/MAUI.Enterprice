@@ -1,6 +1,6 @@
 ﻿using LogiEat.Mobile.Models;
 using System.Net.Http.Json;
-using System.Diagnostics; // Necesario para imprimir logs de debug
+using System.Diagnostics;
 
 namespace LogiEat.Mobile.Services
 {
@@ -8,70 +8,61 @@ namespace LogiEat.Mobile.Services
     {
         private readonly HttpClient _httpClient;
 
-        // ---------------------------------------------------------
-        // CAMBIA ESTO A 'false' CUANDO TUS COMPAÑEROS TERMINEN LA API
-        private bool _usarModoFake = true;
-        // ---------------------------------------------------------
+        // ===========================================================================
+        // INTERRUPTOR DE MODO: ¿DÓNDE QUIERES PROBAR?
+        // true  = Usar Azure (Nube)
+        // false = Usar tu PC (Local)
+        private const bool UsarNube = true;
+        // ===========================================================================
+
+        // Configuración de URLs
+        private const string UrlAzure = "https://apienterprice-cyeda5bcabgwfzep.canadacentral-01.azurewebsites.net/";
+
+        // CAMBIA "5200" POR EL PUERTO QUE ENCONTRASTE EN EL PASO 1
+        private const string PuertoLocal = "5062";
+        // Lógica automática para elegir la URL correcta
+        private static string UrlBase => UsarNube
+            ? UrlAzure
+            : (DeviceInfo.Platform == DevicePlatform.Android
+                ? $"http://10.0.2.2:{PuertoLocal}/"  // Android ve a tu PC así
+                : $"http://localhost:{PuertoLocal}/"); // Windows ve a tu PC así
 
         public ApiService()
         {
             _httpClient = new HttpClient();
+            _httpClient.BaseAddress = new Uri(UrlBase);
 
-            // Movemos la lógica aquí para evitar errores de inicialización estática
-            string urlBase = DeviceInfo.Platform == DevicePlatform.Android
-                ? "http://10.0.2.2:5001/api"
-                : "http://localhost:5001/api";
-
-            _httpClient.BaseAddress = new Uri(urlBase);
+            // Timeout para que no se quede pensando eternamente si falla la red
+            _httpClient.Timeout = TimeSpan.FromSeconds(30);
         }
 
         public async Task<LoginResponse> Login(string email, string password)
         {
-            Debug.WriteLine($"[LOGIEAT] Intentando login para: {email}. Modo Fake: {_usarModoFake}");
-
-            // MODO FAKE: Para probar tu App sin necesitar la API real
-            if (_usarModoFake)
-            {
-                await Task.Delay(1000); // Simulamos espera
-
-                // Simulación: Solo dejamos pasar si el password es "123456"
-                if (password == "123456")
-                {
-                    Debug.WriteLine("[LOGIEAT] Login FAKE exitoso. Retornando token.");
-                    return new LoginResponse
-                    {
-                        Token = "token_falso_de_prueba_abc123",
-                        NombreUsuario = "Usuario de Prueba",
-                        Expiracion = DateTime.Now.AddHours(1)
-                    };
-                }
-                else
-                {
-                    Debug.WriteLine($"[LOGIEAT] Login FAKE fallido. Contraseña '{password}' incorrecta. Se esperaba '123456'.");
-                    return null; // Credenciales incorrectas simuladas
-                }
-            }
-
-            // MODO REAL: Esto se ejecuta cuando _usarModoFake es false
             try
             {
+                Debug.WriteLine($"[API] Conectando a: {UrlBase}api/ApiAuth/Login");
+
                 var loginData = new LoginRequest { Email = email, Password = password };
-                var response = await _httpClient.PostAsJsonAsync("/auth/login", loginData);
+
+                // NOTA: Asegúrate que tu API Local tenga el controlador en 'api/ApiAuth/Login'
+                var response = await _httpClient.PostAsJsonAsync("api/ApiAuth/Login", loginData);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    Debug.WriteLine("[LOGIEAT] Login REAL exitoso.");
                     return await response.Content.ReadFromJsonAsync<LoginResponse>();
                 }
                 else
                 {
-                    Debug.WriteLine($"[LOGIEAT] Error en API Real. Status: {response.StatusCode}");
+                    var error = await response.Content.ReadAsStringAsync();
+                    Debug.WriteLine($"[API ERROR] {response.StatusCode}: {error}");
                     return null;
                 }
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[LOGIEAT] Excepción de conexión: {ex.Message}");
+                Debug.WriteLine($"[API EXCEPTION] {ex.Message}");
+                // Tip: Si es error de conexión, suele ser porque la API no está corriendo 
+                // o el puerto está mal.
                 return null;
             }
         }

@@ -1,10 +1,10 @@
 using LogiEat.Mobile.Services;
+using LogiEat.Mobile.Views; // Necesario para navegar al Login
 
 namespace LogiEat.Mobile.Views;
 
 public partial class HomePage : ContentPage
 {
-    // Usamos IServiceProvider para poder navegar de vuelta al Login obteniendo una nueva instancia
     private readonly IServiceProvider _serviceProvider;
 
     public HomePage(IServiceProvider serviceProvider)
@@ -13,36 +13,59 @@ public partial class HomePage : ContentPage
         _serviceProvider = serviceProvider;
     }
 
+    // Este método se ejecuta cada vez que la pantalla aparece
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await ConfigurarVistaPorRol();
+    }
 
-        // Verificamos visualmente que el token sigue ahí
-        var token = await SecureStorage.GetAsync("auth_token");
-        if (!string.IsNullOrEmpty(token))
+    private async Task ConfigurarVistaPorRol()
+    {
+        // 1. Recuperar datos
+        var rol = await SecureStorage.GetAsync("auth_role");
+        var nombre = await SecureStorage.GetAsync("auth_name");
+
+        // 2. Mostrar datos en cabecera
+        LblNombreUsuario.Text = nombre ?? "Usuario";
+        LblRolUsuario.Text = $"Perfil: {rol?.ToUpper()}";
+
+        // 3. DECISIÓN LÓGICA: ¿Qué panel muestro?
+        if (rol == "Admin")
         {
-            // Mostramos solo los últimos caracteres por seguridad
-            LblTokenStatus.Text = $"Token Activo (Termina en ...{token.Substring(Math.Max(0, token.Length - 5))})";
+            PanelAdmin.IsVisible = true;   // Muestro herramientas de Admin
+            PanelCliente.IsVisible = false; // Oculto botones de cliente
         }
         else
         {
-            LblTokenStatus.Text = "No hay token almacenado.";
+            PanelAdmin.IsVisible = false;
+            PanelCliente.IsVisible = true;  // Muestro botones de cliente
         }
     }
 
-    private async void OnLogoutClicked(object sender, EventArgs e)
+    // --- ACCIONES DE LOS BOTONES ---
+
+    private async void OnNuevaEncomiendaClicked(object sender, EventArgs e)
     {
-        bool confirm = await DisplayAlert("Salir", "¿Deseas cerrar sesión?", "Sí", "Cancelar");
-        if (confirm)
-        {
-            // 1. Borramos el Token del "bolsillo" seguro
-            SecureStorage.Remove("auth_token");
+        await DisplayAlert("Cliente", "Aquí irás al formulario de envío.", "OK");
+    }
 
-            // 2. Obtenemos una nueva página de Login limpia
-            var loginPage = _serviceProvider.GetService<LoginPage>();
+    private async void OnPedirComidaClicked(object sender, EventArgs e)
+    {
+        await DisplayAlert("Cliente", "Aquí verás el menú.", "OK");
+    }
 
-            // 3. Cambiamos la página principal de la App
-            Application.Current.MainPage = loginPage;
-        }
+    private async void OnAprobarPedidosClicked(object sender, EventArgs e)
+    {
+        await DisplayAlert("Admin", "Aquí verás la lista de pendientes.", "OK");
+    }
+
+    private void OnLogoutClicked(object sender, EventArgs e)
+    {
+        // Limpiamos todo al salir
+        SecureStorage.RemoveAll();
+
+        // Volvemos al Login
+        Application.Current.MainPage = _serviceProvider.GetService<LoginPage>();
     }
 }

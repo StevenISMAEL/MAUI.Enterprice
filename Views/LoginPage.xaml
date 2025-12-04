@@ -14,10 +14,11 @@
                TextColor="#333"/>
 
         <Entry x:Name="TxtEmail" 
-               Placeholder="Correo Electrónico" 
-               Keyboard="Email" 
+               Placeholder="Correo Electrónico (ej: admin@logieat.com)" 
+               Keyboard="Email"
                BackgroundColor="White"
                TextColor="Black"/>
+
 
         <Entry x:Name="TxtPassword" 
                Placeholder="Contraseña" 

@@ -1,5 +1,5 @@
 using LogiEat.Mobile.Services;
-using System.Diagnostics; // Necesario para ver los logs
+using System.Diagnostics;
 
 namespace LogiEat.Mobile.Views;
 
@@ -13,58 +13,40 @@ public partial class LoginPage : ContentPage
         _apiService = apiService;
     }
 
-    // Este nombre "OnLoginClicked" DEBE ser idéntico al del XAML
     private async void OnLoginClicked(object sender, EventArgs e)
     {
-        // 1. PRUEBA DE VIDA: Si no ves esto en la consola, el botón no está conectado.
-        Debug.WriteLine("[LOGIEAT] --> ¡CLICK RECIBIDO EN LA VISTA! <--");
-        LblEstado.Text = "Procesando clic...";
-
-        // Deshabilitar botón para evitar doble clic
-        var boton = sender as Button;
-        if (boton != null) boton.IsEnabled = false;
-
+        if (sender is Button btn) btn.IsEnabled = false;
         LoadingSpinner.IsVisible = true;
         LoadingSpinner.IsRunning = true;
 
-        // Validar campos vacíos
-        if (string.IsNullOrWhiteSpace(TxtEmail.Text) || string.IsNullOrWhiteSpace(TxtPassword.Text))
-        {
-            await DisplayAlert("Error", "Por favor escribe algo en usuario y contraseña", "OK");
-            ResetUI(boton);
-            return;
-        }
-
-        // Llamar al servicio
+        // Llamada a la API
         var respuesta = await _apiService.Login(TxtEmail.Text, TxtPassword.Text);
+
+        LoadingSpinner.IsRunning = false;
+        LoadingSpinner.IsVisible = false;
+        if (sender is Button btnRestore) btnRestore.IsEnabled = true;
 
         if (respuesta != null)
         {
-            Debug.WriteLine($"[LOGIEAT] Token recibido: {respuesta.Token}");
-
-            // Guardar token
+            // 1. Guardar Token
             await SecureStorage.SetAsync("auth_token", respuesta.Token);
 
-            LblEstado.Text = "¡Login Exitoso!";
-            await DisplayAlert("Éxito", "Bienvenido al sistema", "Entrar");
+            // 2. Guardar Rol (Si viene nulo, asumimos "Cliente")
+            string rolGuardar = respuesta.Rol ?? "Cliente";
+            await SecureStorage.SetAsync("auth_role", rolGuardar);
+
+            // 3. (Opcional) Guardar nombre para mostrar "Hola Juan"
+            if (!string.IsNullOrEmpty(respuesta.NombreCompleto))
+                await SecureStorage.SetAsync("auth_name", respuesta.NombreCompleto);
+
+            Debug.WriteLine($"[LOGIN] Rol guardado: {rolGuardar}");
 
             // Navegar al Home
             Application.Current.MainPage = new NavigationPage(new HomePage(Application.Current.Handler.MauiContext.Services));
         }
         else
         {
-            Debug.WriteLine("[LOGIEAT] El servicio devolvió null (Login fallido)");
-            LblEstado.Text = "Error de credenciales";
-            await DisplayAlert("Error", "Usuario o contraseña incorrectos", "Reintentar");
+            await DisplayAlert("Error", "Credenciales incorrectas", "Ok");
         }
-
-        ResetUI(boton);
-    }
-
-    private void ResetUI(Button boton)
-    {
-        LoadingSpinner.IsRunning = false;
-        LoadingSpinner.IsVisible = false;
-        if (boton != null) boton.IsEnabled = true;
     }
 }

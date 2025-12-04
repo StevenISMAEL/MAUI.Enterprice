@@ -1,21 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Text.Json.Serialization;
 
 namespace LogiEat.Mobile.Models
 {
-    // Lo que enviamos a la API
     public class LoginRequest
     {
         public string Email { get; set; }
         public string Password { get; set; }
     }
 
-    // Lo que la API nos responde
     public class LoginResponse
     {
-        public string Token { get; set; } // La "pulsera VIP"
-        public string NombreUsuario { get; set; } // Opcional, si la API lo devuelve
-        public DateTime Expiracion { get; set; }
+        public string Token { get; set; }
+        public string IdUsuario { get; set; } // Recuerda que lo cambiamos a string por el GUID
+        public string NombreCompleto { get; set; }
+        public string Email { get; set; }
+
+        // --- NUEVO CAMPO ---
+        public string Rol { get; set; }
     }
 }
