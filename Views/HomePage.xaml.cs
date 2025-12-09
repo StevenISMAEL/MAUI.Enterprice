@@ -1,5 +1,5 @@
 using LogiEat.Mobile.Services;
-using LogiEat.Mobile.Views; // Necesario para navegar al Login
+using LogiEat.Mobile.Views; // Necesario para acceder a las otras Pages
 
 namespace LogiEat.Mobile.Views;
 
@@ -13,7 +13,6 @@ public partial class HomePage : ContentPage
         _serviceProvider = serviceProvider;
     }
 
-    // Este método se ejecuta cada vez que la pantalla aparece
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -22,24 +21,21 @@ public partial class HomePage : ContentPage
 
     private async Task ConfigurarVistaPorRol()
     {
-        // 1. Recuperar datos
         var rol = await SecureStorage.GetAsync("auth_role");
         var nombre = await SecureStorage.GetAsync("auth_name");
 
-        // 2. Mostrar datos en cabecera
         LblNombreUsuario.Text = nombre ?? "Usuario";
         LblRolUsuario.Text = $"Perfil: {rol?.ToUpper()}";
 
-        // 3. DECISIÓN LÓGICA: ¿Qué panel muestro?
         if (rol == "Admin")
         {
-            PanelAdmin.IsVisible = true;   // Muestro herramientas de Admin
-            PanelCliente.IsVisible = false; // Oculto botones de cliente
+            PanelAdmin.IsVisible = true;
+            PanelCliente.IsVisible = false;
         }
         else
         {
             PanelAdmin.IsVisible = false;
-            PanelCliente.IsVisible = true;  // Muestro botones de cliente
+            PanelCliente.IsVisible = true;
         }
     }
 
@@ -47,25 +43,32 @@ public partial class HomePage : ContentPage
 
     private async void OnNuevaEncomiendaClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Cliente", "Aquí irás al formulario de envío.", "OK");
+        // Por ahora lo dejamos como alerta o podrías reutilizar RealizarPedidoPage
+        await DisplayAlert("Próximamente", "Módulo de paquetería en construcción.", "OK");
     }
 
+    // 1. Cliente: Ir a pedir comida
     private async void OnPedirComidaClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Cliente", "Aquí verás el menú.", "OK");
+        // Creamos una nueva instancia del servicio para asegurar frescura
+        await Navigation.PushAsync(new RealizarPedidoPage(new ApiService()));
     }
 
+    // 2. Cliente: Ver historial
+    private async void OnMisPedidosClicked(object sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new MisPedidosPage(new ApiService()));
+    }
+
+    // 3. Admin: Aprobar pedidos
     private async void OnAprobarPedidosClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Admin", "Aquí verás la lista de pendientes.", "OK");
+        await Navigation.PushAsync(new AdminPedidosPage(new ApiService()));
     }
 
     private void OnLogoutClicked(object sender, EventArgs e)
     {
-        // Limpiamos todo al salir
         SecureStorage.RemoveAll();
-
-        // Volvemos al Login
         Application.Current.MainPage = _serviceProvider.GetService<LoginPage>();
     }
 }

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LogiEat.Mobile")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+e43005e66d03e373ba6df8b5a594189a25363203")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+51422af86af93b3b36fd2f91e5808f5161f92d90")]
 [assembly: System.Reflection.AssemblyProductAttribute("LogiEat.Mobile")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LogiEat.Mobile")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
@@ -63,6 +63,27 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Views\AdminPedidosPage.xaml.cs">
+	    <DependentUpon>AdminPedidosPage.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="Views\RealizarPedidoPage.xaml.cs">
+	    <DependentUpon>RealizarPedidoPage.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="Views\MisPedidosPage.xaml.cs">
+	    <DependentUpon>MisPedidosPage.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiXaml Update="Views\AdminPedidosPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Views\RealizarPedidoPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Views\MisPedidosPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\HomePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
